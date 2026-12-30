@@ -148,7 +148,7 @@ dialog[open]{animation:pop .22s cubic-bezier(.2,1.2,.4,1)}
   .app{display:block}
   nav{height:auto;position:fixed;top:auto;bottom:0;left:0;right:0;z-index:5;flex-direction:row;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .brand,nav .spacer{display:none}
-  nav button{flex:1;text-align:center;padding:9px 2px;font-size:13px;white-space:nowrap}
+  nav button{flex:1;text-align:center;padding:9px 1px;font-size:11.5px;white-space:nowrap}
   nav .long{display:none} nav .short{display:inline}
   main{padding-top:18px;padding-bottom:90px}
   .toast{bottom:74px;white-space:nowrap}
@@ -186,7 +186,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const nice=d=>d?new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';
 
-const blank=()=>({v:1,settings:{rate:2000,inrUsd:105,bdtUsd:132,feePct:0,theme:'light',goal:10000},timerStart:0,batches:[],reviews:[],payouts:[],timeLog:{},updatedAt:0});
+const blank=()=>({v:1,settings:{rate:2000,inrUsd:105,bdtUsd:132,feePct:0,theme:'light',goal:10000},timerStart:0,batches:[],jobs:[],reviews:[],payouts:[],timeLog:{},updatedAt:0});
 let S=blank();
 const hydrate=d=>Object.assign(blank(),d,{settings:{...blank().settings,...d.settings}});
 try{const raw=localStorage.getItem(KEY);if(raw)S=hydrate(JSON.parse(raw));}catch(e){}
@@ -373,7 +373,7 @@ function batchTable(list){
   ${list.map(b=>{const m=total(b.audios.map(a=>({a,b})),a=>a.status!=='rejected');return `<tr class="click" data-batch="${b.id}" tabindex="0"><td><b>${esc(b.name)}</b></td><td>${nice(b.date)}</td><td class="num">${b.audios.filter(live).length}</td><td class="num">${dur(m.sec)}</td><td>${mix(b)}</td><td class="num">${fInr(m.inr)}</td><td class="num">${fBdt(m.bdt)}</td></tr>`}).join('')}</table></div>`;
 }
 function goalPanel(){
-  const m=today().slice(0,7), got=total(all(),a=>(a.date||'').startsWith(m)&&['approved','paid'].includes(a.status)).bdt, g=S.settings.goal, pct=Math.min(got/g,1);
+  const m=today().slice(0,7), got=total(all(),a=>(a.date||'').startsWith(m)&&['approved','paid'].includes(a.status)).bdt+S.jobs.reduce((t,j)=>{const c=jc(j);return t+(j.payments||[]).filter(p=>(p.date||'').startsWith(m)).reduce((x,p)=>x+c.bdtOf(p),0)},0), g=S.settings.goal, pct=Math.min(got/g,1);
   const left=Math.max(g-got,0), perHour=money(3600,S.settings).bdt;
   return `<section class="panel goal"><svg viewBox="0 0 120 120" role="img" aria-label="${Math.round(pct*100)}% of monthly goal"><circle cx="60" cy="60" r="50" class="track"/><circle cx="60" cy="60" r="50" class="fill" pathLength="100" style="stroke-dasharray:${pct*100} 100;--to:${pct*100}"/><text x="60" y="67">${Math.round(pct*100)}%</text></svg>
   <div><h2>This month's goal</h2><p>${fBdt(got)} of ${fBdt(g)} approved or paid.<br>${left?`${fBdt(left)} to go, about ${hm(left/perHour*3600)} of audio.`:'Goal reached.'}</p>
@@ -388,10 +388,11 @@ function toggleTimer(){
 }
 setInterval(()=>{if(S.timerStart)$$('.clock').forEach(e=>e.textContent=clock());},1000);
 function dashboard(){
-  if(!S.batches.length)return head('Dashboard','Your transcription earnings in ₹, USDT and ৳.')+`<div class="empty"><h2>No work logged yet</h2>Paste your first batch table to see what it is worth.<br><button class="btn primary" data-act="import">Add a batch</button></div>`;
+  if(!S.batches.length&&!S.jobs.length)return head('Dashboard','Your transcription earnings in ₹, USDT and ৳.')+`<div class="empty"><h2>No work logged yet</h2>Paste your first batch table to see what it is worth.<br><button class="btn primary" data-act="import">Add a batch</button> <button class="btn" data-act="ledger">Import Earnings Ledger</button></div>`;
   const items=all(), earned=total(items,a=>a.status==='approved'||a.status==='paid'), appr=total(items,a=>a.status==='approved'),
     pend=total(items,a=>a.status==='submitted'), todo=total(items,a=>a.status==='todo'), rej=total(items,a=>a.status==='rejected');
-  const got=S.payouts.reduce((t,p)=>t+p.bdt,0), inHand=got+appr.bdt;
+  const js=jobSum(), jr={sec:0,inr:js.paid,usd:js.recUsd,bdt:js.recBdt}, jd={sec:0,inr:js.due,usd:js.dueUsd,bdt:js.dueBdt};
+  const got=S.payouts.reduce((t,p)=>t+p.bdt,0)+jr.bdt, inHand=got+appr.bdt;
   const paidNoPayout=total(items,a=>a.status==='paid'&&!S.payouts.some(p=>p.ids.includes(a.id))).bdt;
   const wave=items.filter(x=>live(x.a)).slice(0,90).reverse(), max=Math.max(...wave.map(x=>x.a.sec),1);
   let wi=0;
@@ -399,19 +400,20 @@ function dashboard(){
   const dm=Math.max(...days.map(d=>d.sec),1), t=dayData(today()), worked=new Set(items.filter(x=>x.a.date&&live(x.a)).map(x=>x.a.date)).size;
   return head('Dashboard',`${worked} ${worked===1?'day':'days'} worked · ${hm(total(items,a=>a.status!=='todo').sec)} of audio done · today ${hm(t.sec)}, ${fBdt(t.bdt)}`,`<button class="btn" data-act="timer">${S.timerStart?`Stop timer <b class="clock">${clock()}</b>`:'Start work timer'}</button><button class="btn primary" data-act="import">Add a batch</button>`)+
   `<section class="tape"><div class="figs">
-    <div class="fig"><div>Earned so far</div><div class="big" data-count="${inHand+paidNoPayout}">${fBdt(inHand+paidNoPayout)}</div><div>${trio(earned)}</div></div>
+    <div class="fig"><div>Earned so far</div><div class="big" data-count="${inHand+paidNoPayout}">${fBdt(inHand+paidNoPayout)}</div><div>${trio(add(earned,jr))}</div></div>
     <div class="fig"><div>Waiting for review</div><div class="mid" data-count="${pend.bdt}">${fBdt(pend.bdt)}</div><div>${trio(pend)}</div></div>
     <div class="fig"><div>Still to do</div><div class="mid" data-count="${todo.bdt}">${fBdt(todo.bdt)}</div><div>${trio(todo)}</div></div>
-    <div class="fig"><div>Total you can reach</div><div class="mid" data-count="${inHand+paidNoPayout+pend.bdt+todo.bdt}">${fBdt(inHand+paidNoPayout+pend.bdt+todo.bdt)}</div><div>${trio(add(add(earned,pend),todo))}</div></div>
+    <div class="fig"><div>Total you can reach</div><div class="mid" data-count="${inHand+paidNoPayout+pend.bdt+todo.bdt+jd.bdt}">${fBdt(inHand+paidNoPayout+pend.bdt+todo.bdt+jd.bdt)}</div><div>${trio([jr,pend,todo,jd].reduce(add,earned))}</div></div>
   </div>
   <div class="wave" aria-label="One bar per audio, height shows length">${wave.map(({a,b})=>`<i data-batch="${b.id}" data-tip="${esc(b.name)} · ${dur(a.sec)} · ${ST[a.status]}" style="--i:${wi++};height:${a.sec/max*100}%;background:${a.status==='paid'?'#F08CAE':a.status==='todo'?'#8C5A69':`var(--${a.status})`}"></i>`).join('')}</div>
   <div class="legend">${ORDER.map(k=>`<span><span class="dot" style="background:${k==='paid'?'#F08CAE':k==='todo'?'#8C5A69':`var(--${k})`}"></span>${ST[k]}</span>`).join('')}</div></section>
   ${goalPanel()}<div class="split">
    <section class="panel"><h2>Audio done, last 14 days</h2><div class="bars">${days.map(d=>`<div tabindex="0" data-tip="${nice(d.k)}: ${hm(d.sec)}, ${fBdt(d.bdt)}"><b style="height:${d.sec?Math.max(d.sec/dm*100,2):0}%"></b></div>`).join('')}</div><div class="xl">${days.map(d=>`<span>${+d.k.slice(8)}</span>`).join('')}</div><p class="muted">Longest day: ${hm(Math.max(...days.map(d=>d.sec)))}. Point at a bar for that day.</p></section>
    <section class="panel"><h2>Where the money is</h2><table>
-    <tr><td>Received in hand (payments: ${S.payouts.length})</td><td class="num">${fBdt(got)}</td></tr>
+    <tr><td>Received in hand (payments: ${S.payouts.length+S.jobs.reduce((n,j)=>n+(j.payments||[]).length,0)})</td><td class="num">${fBdt(got)}</td></tr>
     <tr><td>Approved, not paid yet</td><td class="num">${fBdt(appr.bdt)}</td></tr>
     ${paidNoPayout?`<tr><td>Marked paid, no payment record</td><td class="num">${fBdt(paidNoPayout)}</td></tr>`:''}
+    ${S.jobs.length?`<tr><td>Still due from jobs</td><td class="num">${fBdt(jd.bdt)}</td></tr>`:''}
     <tr><td>Pending review</td><td class="num">${fBdt(pend.bdt)}</td></tr>
     <tr><td>Lost to rejection</td><td class="num">${fBdt(rej.bdt)}</td></tr></table>
     <p class="muted">One audio hour now: ${fInr(S.settings.rate)} → ${fUsd(S.settings.rate/S.settings.inrUsd)} → ${fBdt(money(3600,S.settings).bdt)}</p></section>
@@ -491,8 +493,93 @@ function moneyView(){
    <label>Email<input id="se" type="email" value="${esc(a?.email||'')}"></label><label>Password<input id="sp" type="password"></label></div><button class="btn primary" data-act="signin">Sign in and sync</button>`}</section>`;
 }
 
+/* ---------- jobs: fixed-rate work, merged from Earnings Ledger (same money formulas) ---------- */
+const OLD_KEY='earnings-ledger-v1';
+function jc(j){
+  const s=S.settings, pays=j.payments||[], total=(+j.qty||0)*(+j.rate||0), paid=pays.reduce((t,p)=>t+(+p.inr||0),0), due=Math.max(total-paid,0);
+  const usdOf=p=>(+p.inr||0)/(+p.rateInr||s.inrUsd), bdtOf=p=>+p.bdt>0?+p.bdt:usdOf(p)*(+p.rateBdt||s.bdtUsd);
+  const status=paid<=0?'due':paid>=total-.005?'paid':'partial';
+  return {total,paid,due,status,late:!!(j.end&&j.end<today()&&status!=='paid'),recUsd:pays.reduce((t,p)=>t+usdOf(p),0),recBdt:pays.reduce((t,p)=>t+bdtOf(p),0),dueUsd:due/s.inrUsd,dueBdt:due/s.inrUsd*s.bdtUsd,bdtOf};
+}
+const jobSum=(list=S.jobs)=>list.reduce((t,j)=>{const c=jc(j);for(const k of ['total','paid','due','recUsd','recBdt','dueUsd','dueBdt'])t[k]+=c[k];return t},{total:0,paid:0,due:0,recUsd:0,recBdt:0,dueUsd:0,dueBdt:0});
+const JS={due:['Due','rejected'],partial:['Part paid','submitted'],paid:['Paid','approved']};
+function readLedger(text){
+  let d=JSON.parse(text); d=d.record||d;
+  if(!Array.isArray(d.jobs))throw new Error('no jobs');
+  const date=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'', num=v=>Number.isFinite(+v)?+v:0, str=v=>String(v??'');
+  return {settings:d.settings||{},jobs:d.jobs.map(j=>({id:str(j.id)||uid(),name:str(j.name),client:str(j.client),qty:num(j.qty),rate:num(j.rate),start:date(j.start),end:date(j.end),notes:str(j.notes),createdAt:str(j.createdAt),
+    payments:(j.payments||[]).map(p=>({id:str(p.id)||uid(),date:date(p.date),inr:num(p.inr),bdt:num(p.bdt),rateInr:num(p.rateInr),rateBdt:num(p.rateBdt)}))}))};
+}
+function ledgerImport(prefill=''){
+  modal(`<h2>Import Earnings Ledger</h2><p class="muted">Paste the saved data from your old site (it starts with {"jobs": …), or choose the .json file. Nothing changes until you confirm.</p>
+  <textarea id="old" aria-label="Old ledger data"></textarea><p><input type="file" id="oldfile" accept=".json,.txt"></p><div id="chk"></div>
+  <div class="row"><button class="btn primary" id="yes" disabled>Import</button><button class="btn" data-close>Cancel</button></div>`);
+  let data;
+  const check=()=>{
+    data=null;$('#yes').disabled=true;
+    if(!$('#old').value.trim())return $('#chk').innerHTML='';
+    try{data=readLedger($('#old').value);}catch(e){return $('#chk').innerHTML='<p>This is not Earnings Ledger data. It needs a "jobs" list.</p>';}
+    const t=jobSum(data.jobs), have=data.jobs.filter(j=>S.jobs.some(x=>x.id===j.id)).length, o=data.settings;
+    $('#chk').innerHTML=`<p>Compare these with your old site:</p><table>
+     <tr><td>Jobs</td><td class="num">${data.jobs.length} (${data.jobs.length-have} new, ${have} will be replaced)</td></tr>
+     <tr><td>Billed</td><td class="num">${fInr(t.total)}</td></tr><tr><td>Received</td><td class="num">${fInr(t.paid)} · ${fBdt(t.recBdt)}</td></tr><tr><td>Still due</td><td class="num">${fInr(t.due)}</td></tr></table>
+     ${o.usdInr&&o.usdBdt?`<p class="muted">Old rates: ₹${esc(o.usdInr)} and ৳${esc(o.usdBdt)} per USD. Current rates here: ₹${S.settings.inrUsd} and ৳${S.settings.bdtUsd}. Due amounts in ৳ follow the current rates. Payments keep their own.</p>`:''}`;
+    $('#yes').disabled=!data.jobs.length;
+  };
+  $('#old').oninput=check;
+  $('#oldfile').onchange=async e=>{$('#old').value=await e.target.files[0].text();check();};
+  $('#yes').onclick=()=>{const ids=new Set(data.jobs.map(j=>j.id));S.jobs=[...data.jobs,...S.jobs.filter(j=>!ids.has(j.id))];dlg.close();commit();toast(`${data.jobs.length} jobs imported`);};
+  $('#old').value=prefill;check();
+}
+function jobForm(j){
+  const v=j||{name:'',client:'',qty:1,rate:'',start:today(),end:'',notes:''}, f=(id,l,t,val,x='')=>`<label>${l}<input id="${id}" type="${t}" value="${esc(val)}" ${x}></label>`;
+  modal(`<h2>${j?'Edit job':'New job'}</h2><div class="grid">${f('jn','Work name','text',v.name)}${f('jc','Client','text',v.client)}${f('jq','Quantity','number',v.qty,'min="0" step="any"')}${f('jr','₹ per unit','number',v.rate,'min="0" step="any"')}${f('js','Start date','date',v.start)}${f('je','End date','date',v.end)}</div>
+  <textarea id="jx" aria-label="Notes" placeholder="Notes">${esc(v.notes)}</textarea><div class="row" style="margin-top:12px"><button class="btn primary" id="yes">Save job</button><button class="btn" data-close>Cancel</button>${j?'<button class="btn danger" id="jdel">Delete job</button>':''}</div>`);
+  $('#yes').onclick=()=>{
+    const d={name:$('#jn').value.trim(),client:$('#jc').value.trim(),qty:+$('#jq').value||0,rate:+$('#jr').value||0,start:$('#js').value,end:$('#je').value,notes:$('#jx').value.trim()};
+    if(!d.name)return toast('Give the work a name.');
+    if(d.qty<0||d.rate<0)return toast('Quantity and rate cannot be negative.');
+    if(d.start&&d.end&&d.end<d.start)return toast('End date is before the start date.');
+    if(j)Object.assign(j,d);else S.jobs.unshift({id:uid(),createdAt:new Date().toISOString(),payments:[],...d});
+    dlg.close();commit();
+  };
+  if(j)$('#jdel').onclick=()=>ask('Delete this job?','Its payments are deleted too.','Delete job',()=>{S.jobs=S.jobs.filter(x=>x!==j);commit();});
+}
+function jobPay(j){
+  const c=jc(j);
+  modal(`<h2>${esc(j.name)}</h2><p>${fInr(c.paid)} of ${fInr(c.total)} received. ${fInr(c.due)} due.</p>
+  <table>${(j.payments||[]).map(p=>`<tr><td>${nice(p.date)}</td><td class="num">${fInr(p.inr)}</td><td class="num">${fBdt(c.bdtOf(p))}</td><td class="num"><button class="btn small danger" data-rm="${esc(p.id)}">Remove</button></td></tr>`).join('')}</table>
+  <div class="grid"><label>Date received<input id="pd" type="date" value="${today()}"></label><label>₹ amount<input id="pi" type="number" step="any" value="${c.due?Math.round(c.due*100)/100:''}"></label><label>৳ you actually got<input id="pb" type="number" step="any" placeholder="Empty uses rates"></label></div>
+  <div class="row"><button class="btn primary" id="yes">Log payment</button><button class="btn" data-close>Close</button></div>`);
+  $('#yes').onclick=()=>{const inr=+$('#pi').value,bdt=+$('#pb').value||0;if(!(inr>0)||bdt<0)return toast('Enter the ₹ amount received.');
+    (j.payments||=[]).push({id:uid(),date:$('#pd').value||today(),inr,bdt,rateInr:S.settings.inrUsd,rateBdt:S.settings.bdtUsd});commit();jobPay(j);celebrate();};
+  $$('[data-rm]',dlg).forEach(b=>b.onclick=()=>{if(b.textContent!=='Confirm'){b.textContent='Confirm';return;}j.payments=j.payments.filter(p=>p.id!==b.dataset.rm);commit();jobPay(j);});
+}
+let jobQ='';
+function jobRows(){
+  const list=S.jobs.filter(j=>(j.name+' '+j.client).toLowerCase().includes(jobQ.toLowerCase()));
+  if(!list.length)return `<p class="muted">${S.jobs.length?'No job matches that search.':'No jobs yet. Add one, or import your old Earnings Ledger.'}</p>`;
+  return `<div class="scroll"><table><tr><th>Work</th><th>Dates</th><th class="num">Billed</th><th class="num">Received</th><th class="num">Due</th><th>Status</th><th></th></tr>${list.map(j=>{const c=jc(j);return `<tr data-j="${esc(j.id)}"><td><b>${esc(j.name)}</b><div class="id">${esc(j.client)}${j.client?' · ':''}${esc(j.qty)} × ${fInr(j.rate)}</div>${j.notes?`<div class="id">${esc(j.notes)}</div>`:''}</td>
+  <td>${nice(j.start)} → ${nice(j.end)}</td><td class="num">${fInr(c.total)}</td><td class="num">${fInr(c.paid)}<div class="id">${fBdt(c.recBdt)}</div></td><td class="num">${fInr(c.due)}<div class="id">${fBdt(c.dueBdt)}</div></td>
+  <td><span class="chip"><span class="dot" style="background:var(--${JS[c.status][1]})"></span>${JS[c.status][0]}${c.late?', late':''}</span></td><td><div style="display:grid;gap:4px"><button class="btn small" data-job="pay">Payments</button><button class="btn small" data-job="edit">Edit</button></div></td></tr>`}).join('')}</table></div>`;
+}
+function jobsView(){
+  const t=jobSum(), old=!S.jobs.length&&localStorage.getItem(OLD_KEY);
+  return head('Jobs',`Billed ${fInr(t.total)} · received ${fBdt(t.recBdt)} · due ${fInr(t.due)} (${fBdt(t.dueBdt)})`,`<button class="btn" data-act="ledger">Import Earnings Ledger</button><button class="btn" data-act="jobcsv">Export CSV</button><button class="btn primary" data-act="newjob">New job</button>`)+
+  (old?`<section class="panel"><p>Your old ledger's data is saved in this browser.</p><button class="btn primary" data-act="found">Check and import it</button></section>`:'')+
+  `<div class="row" style="margin-bottom:12px"><input id="jq2" type="search" placeholder="Search work or client" aria-label="Search jobs" value="${esc(jobQ)}"></div><section class="panel" id="jobrows">${jobRows()}</section>`;
+}
+function wireJobs(){
+  $$('[data-job]').forEach(e=>e.onclick=()=>{const j=S.jobs.find(x=>x.id===e.closest('[data-j]').dataset.j);e.dataset.job==='pay'?jobPay(j):jobForm(j);});
+}
+function jobCsv(){
+  const c=v=>`"${String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`;
+  const rows=[['Work','Client','Quantity','Rate INR','Total INR','Received INR','Received BDT','Due INR','Start','End','Notes','Payments'],...S.jobs.map(j=>{const m=jc(j);return [j.name,j.client,j.qty,j.rate,m.total.toFixed(2),m.paid.toFixed(2),m.recBdt.toFixed(0),m.due.toFixed(2),j.start,j.end,j.notes,(j.payments||[]).map(p=>`${p.date}: ${p.inr} INR`).join(' | ')]})];
+  download(`kotha-jobs-${today()}.csv`,'\ufeff'+rows.map(r=>r.map(c).join(',')).join('\n'),'text/csv');
+}
+
 /* ---------- render + events ---------- */
-const VIEWS={dash:['Dashboard',dashboard],batches:['Batches',batches],days:['Days',days],reviews:['Review notebook',reviews],money:['Money and data',moneyView]};
+const VIEWS={dash:['Dashboard',dashboard],batches:['Batches',batches],jobs:['Jobs',jobsView],days:['Days',days],reviews:['Review notebook',reviews],money:['Money and data',moneyView]};
 let shown='';
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 function countUp(el){
@@ -513,7 +600,7 @@ function celebrate(){
 }
 function render(){
   document.documentElement.dataset.theme=S.settings.theme;
-  $('#nav').innerHTML=`<div class="brand">Kotha Ledger<small>Transcription earnings</small></div>${Object.entries(VIEWS).map(([k,[n]])=>`<button data-view="${k}" ${k===view?'aria-current="page"':''}><span class="long">${n}</span><span class="short">${{dash:'Home',batches:'Batches',days:'Days',reviews:'Notes',money:'Money'}[k]}</span></button>`).join('')}<div class="spacer"></div><button data-act="theme">${S.settings.theme==='dark'?'Light mode':'Dark mode'}</button>`;
+  $('#nav').innerHTML=`<div class="brand">Kotha Ledger<small>Transcription earnings</small></div>${Object.entries(VIEWS).map(([k,[n]])=>`<button data-view="${k}" ${k===view?'aria-current="page"':''}><span class="long">${n}</span><span class="short">${{dash:'Home',batches:'Batches',jobs:'Jobs',days:'Days',reviews:'Notes',money:'Money'}[k]}</span></button>`).join('')}<div class="spacer"></div><button data-act="theme">${S.settings.theme==='dark'?'Light mode':'Dark mode'}</button>`;
   const page=view+'|'+(openBatch||''), main=$('#main'), entering=page!==shown;shown=page;
   main.classList.toggle('enter',entering);
   main.innerHTML=VIEWS[view][1]();
@@ -531,6 +618,8 @@ function wire(){
   on('#mins','change',e=>{const v=Math.max(0,+e.value||0);if(v)S.timeLog[day]=v;else delete S.timeLog[day];commit();});
   on('[data-s]','change',e=>{const k=e.dataset.s,v=+e.value;if(k==='feePct'?v>=0&&v<100:v>0){S.settings[k]=v;commit();}else{toast('Enter a number above zero.');render();}});
   const b=S.batches.find(x=>x.id===openBatch);
+  on('#jq2','input',e=>{jobQ=e.value;$('#jobrows').innerHTML=jobRows();wireJobs();});
+  wireJobs();
   on('#q','input',e=>{q=e.value;$('#cards').innerHTML=noteCards();wireNotes();});
   on('#tf','change',e=>{tagF=e.value;render();});
   wireNotes();
@@ -588,7 +677,7 @@ const ACT={
     const rows=[['Batch','Audio','Seconds','Length','Status','Removed','Work date','INR','USDT','BDT estimate'],...all().map(({a,b})=>{const m=a.removed||a.status==='rejected'?zero():val(a,b);return [b.name,a.uid,a.sec,dur(a.sec),ST[a.status],a.removed?'yes':'',a.date,m.inr.toFixed(2),m.usd.toFixed(2),m.bdt.toFixed(0)]})];
     download(`kotha-ledger-${today()}.csv`,'\ufeff'+rows.map(r=>r.map(c).join(',')).join('\n'),'text/csv');},
   signin, signout:()=>{const a=auth();setAuth({url:a.url,key:a.key,email:a.email});syncMsg='';render();}, sync:()=>sync(true),
-  timer:toggleTimer, userate:()=>{S.settings.bdtUsd=lastRate();commit();toast('Default rate updated');}
+  timer:toggleTimer, ledger:()=>ledgerImport(), found:()=>ledgerImport(localStorage.getItem(OLD_KEY)), newjob:()=>jobForm(), jobcsv:jobCsv, userate:()=>{S.settings.bdtUsd=lastRate();commit();toast('Default rate updated');}
 };
 function shift(n){const [y,m]=month.split('-').map(Number),d=new Date(Date.UTC(y,m-1+n,1));month=d.toISOString().slice(0,7);day=month+'-01';render();}
 
@@ -623,8 +712,8 @@ async function sync(loud){
     const rows=await call('/rest/v1/tracker_state?select=data'), remote=rows[0]?.data, last=auth().synced||0;
     const remoteNew=remote&&remote.updatedAt!==last, localNew=S.updatedAt!==last;
     if(!remote)await push();
-    else if(remoteNew&&localNew&&S.batches.length+S.reviews.length&&remote.updatedAt!==S.updatedAt){
-      modal(`<h2>Two different copies</h2><p>Both this device and the cloud changed since the last sync.</p><p>This device: ${S.batches.length} batches, ${S.reviews.length} notes.<br>Cloud: ${remote.batches.length} batches, ${remote.reviews.length} notes.</p><div class="row"><button class="btn primary" id="uc">Use cloud copy</button><button class="btn" id="ul">Keep this device</button><button class="btn" data-close>Decide later</button></div>`);
+    else if(remoteNew&&localNew&&S.batches.length+S.reviews.length+S.jobs.length&&remote.updatedAt!==S.updatedAt){
+      modal(`<h2>Two different copies</h2><p>Both this device and the cloud changed since the last sync.</p><p>This device: ${S.batches.length} batches, ${(S.jobs||[]).length} jobs, ${S.reviews.length} notes.<br>Cloud: ${remote.batches.length} batches, ${(remote.jobs||[]).length} jobs, ${remote.reviews.length} notes.</p><div class="row"><button class="btn primary" id="uc">Use cloud copy</button><button class="btn" id="ul">Keep this device</button><button class="btn" data-close>Decide later</button></div>`);
       $('#uc').onclick=()=>{dlg.close();pull(remote);};
       $('#ul').onclick=async()=>{dlg.close();try{await push();toast('Synced');}catch(e){toast(e.message);}};
       return;
