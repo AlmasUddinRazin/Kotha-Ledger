@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5E1430">
+<title>Kotha Ledger · transcription earnings</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/hind-siliguri@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/hind-siliguri@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/hind-siliguri@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5/800.css">
+<style>
+:root{
+  --bg:#F6F0F2; --surface:#FFFFFF; --sunk:#EFE5E9; --ink:#2A0F19; --muted:#7A5B66; --line:#E2D2D8;
+  --wine:#6D1A36; --wine-2:#8E2A4A; --on-wine:#FFF4F7; --rail:#4A0E23; --rail-ink:#E9C9D4;
+  --paid:#6D1A36; --approved:#2F7D62; --submitted:#B7791F; --todo:#C9B3BB; --rejected:#D0492B;
+  --display:'Bricolage Grotesque','Hind Siliguri',system-ui,sans-serif;
+  --body:'Hind Siliguri',system-ui,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#17060C; --surface:#240B14; --sunk:#1D0810; --ink:#F6E6EB; --muted:#BC929F; --line:#42182A;
+  --wine:#A8365C; --wine-2:#C24B72; --on-wine:#FFF4F7; --rail:#2C0814; --rail-ink:#D9AFBC;
+  --paid:#D9658A; --approved:#4DAA89; --submitted:#D89B3C; --todo:#6B4350; --rejected:#EC6B4C;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:28px;font-weight:800} h2{font-size:19px;font-weight:600} h3{font-size:16px;font-weight:600}
+:focus-visible{outline:2px solid var(--wine-2);outline-offset:2px}
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+nav{background:var(--rail);color:var(--rail-ink);padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{font:800 20px/1.1 var(--display);color:#fff;padding:0 10px 18px}
+.brand small{display:block;font:400 13px var(--body);color:var(--rail-ink);margin-top:4px}
+nav button{background:none;border:0;text-align:left;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--rail-ink);font-weight:500}
+nav button:hover{background:#ffffff12}
+nav button[aria-current="page"]{background:#FFF4F7;color:#4A0E23;font-weight:600}
+nav .spacer{flex:1}
+main{padding:28px clamp(14px,3vw,40px) 60px;max-width:1180px;width:100%}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head p{margin:4px 0 0;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--wine-2)}
+.btn.primary{background:var(--wine);border-color:var(--wine);color:var(--on-wine)}
+.btn.danger{color:var(--rejected)}
+.btn.small{padding:3px 9px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+textarea{width:100%;resize:vertical;min-height:110px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+label input,label select{color:var(--ink);font-size:15px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.panel>h2{margin-bottom:12px}
+/* hero: the session tape */
+.tape{background:var(--rail);color:#FFF4F7;border-radius:18px;padding:22px 22px 16px;margin-bottom:16px}
+.tape .figs{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-end}
+.tape .big{font:800 clamp(34px,6vw,54px)/1 var(--display);font-variant-numeric:tabular-nums}
+.tape .fig div:last-child{color:#E9C9D4}
+.tape .mid{font:600 26px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.wave{display:flex;align-items:center;gap:2px;height:92px;margin:16px 0 10px;overflow:hidden}
+.wave i{flex:1 1 4px;max-width:12px;min-width:2px;border-radius:6px;cursor:pointer;min-height:6px}
+.wave i:hover{filter:brightness(1.4)}
+.tape .legend{color:#E9C9D4}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.split .panel{margin:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;font-size:13px;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+tr.click{cursor:pointer} tr.click:hover{background:var(--sunk)}
+tr.removed td{opacity:.45} tr.removed td.id{text-decoration:line-through}
+.id{font-size:13px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-size:13px;white-space:nowrap}
+select.status{padding:3px 6px;font-size:13px;border-left:5px solid var(--c)}
+td input{padding:3px 6px;font-size:13px}
+.mix{display:flex;gap:2px;height:8px;min-width:120px;border-radius:6px;overflow:hidden;background:var(--sunk)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:170px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.bars b{width:100%;max-width:28px;background:var(--wine-2);border-radius:4px 4px 0 0;display:block}
+.xl{display:flex;gap:6px;font-size:11px;color:var(--muted);margin-top:4px}
+.xl span{flex:1;text-align:center;overflow:hidden}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .dow{font-size:12px;color:var(--muted);text-align:center}
+.cal button{border:1px solid var(--line);border-radius:8px;min-height:58px;background:var(--surface);cursor:pointer;padding:4px 6px;text-align:left;font-size:12px;line-height:1.35;overflow:hidden}
+.cal button.on{background:var(--wine);color:var(--on-wine);border-color:var(--wine)}
+.cal button.sel{outline:3px solid var(--submitted)}
+.notes{columns:3 270px;column-gap:14px}
+.note{break-inside:avoid;background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--wine);border-radius:12px;padding:14px;margin-bottom:14px}
+.note.pinned{border-top-color:var(--submitted)}
+.note p{white-space:pre-wrap;margin:8px 0 10px;overflow-wrap:anywhere}
+.note .meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+.empty{text-align:center;padding:48px 20px;border:2px dashed var(--line);border-radius:16px;color:var(--muted)}
+.empty h2{color:var(--ink);margin-bottom:6px} .empty .btn{margin-top:14px}
+dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(720px,94vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:#1a040baa}
+dialog h2{margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--wine);color:var(--on-wine);padding:9px 18px;border-radius:99px;z-index:9}
+pre{background:var(--sunk);padding:12px;border-radius:8px;overflow:auto;font-size:12px}
+.muted{color:var(--muted)}
+nav .short{display:none}
+.btn{transition:transform .12s,border-color .15s,background .15s}
+.btn:active:not(:disabled),nav button:active{transform:scale(.96)}
+nav button{transition:background .2s,color .2s}
+.tape{position:relative;background:linear-gradient(130deg,#4A0E23,#6D1A36 55%,#3A0A1B)}
+:root[data-theme="dark"] .tape{background:linear-gradient(130deg,#2C0814,#55142B 55%,#240610)}
+.wave i{transition:transform .18s,filter .18s}
+.wave i:hover{transform:scaleY(1.15)}
+.enter .wave i{animation:grow .55s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*14ms)}
+.bars b{transform-origin:bottom;transition:filter .15s}
+.bars div:hover b{filter:brightness(1.3)}
+.enter .bars b{animation:rise .7s cubic-bezier(.2,.9,.3,1) backwards}
+.enter .mix span{transform-origin:left;animation:wide .8s ease-out backwards}
+.enter{animation:in .25s ease-out}
+.goal{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.goal svg{width:132px;height:132px}
+.goal circle{fill:none;stroke-width:12;stroke:var(--sunk)}
+.goal .fill{stroke:var(--wine-2);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+.enter .goal .fill{animation:ring 1.1s ease-out backwards}
+.goal text{font:800 24px var(--display);fill:var(--ink);text-anchor:middle}
+.goal label{max-width:160px}
+.note{transition:transform .2s,box-shadow .2s}
+.note:hover{transform:translateY(-2px);box-shadow:0 8px 20px #4a0e2326}
+.cal button{transition:transform .15s}.cal button:hover{transform:translateY(-2px)}
+dialog[open]{animation:pop .22s cubic-bezier(.2,1.2,.4,1)}
+.toast{animation:up .25s ease-out}
+#tip{position:fixed;z-index:20;background:var(--ink);color:var(--bg);padding:5px 10px;border-radius:8px;font-size:13px;pointer-events:none;max-width:90vw}
+.burst{position:fixed;left:50%;bottom:0;z-index:30;pointer-events:none}
+.burst i{position:absolute;width:7px;border-radius:6px;background:var(--wine-2);animation:fly 1.3s var(--d) cubic-bezier(.15,.7,.4,1) forwards}
+.burst i:nth-child(3n){background:var(--submitted)}.burst i:nth-child(3n+1){background:var(--approved)}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes rise{from{transform:scaleY(0)}}
+@keyframes wide{from{transform:scaleX(0)}}
+@keyframes ring{from{stroke-dasharray:0 100}}
+@keyframes in{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+@keyframes up{from{opacity:0;margin-bottom:-12px}}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(40deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:760px){
+  .app{display:block}
+  nav{height:auto;position:fixed;top:auto;bottom:0;left:0;right:0;z-index:5;flex-direction:row;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .brand,nav .spacer{display:none}
+  nav button{flex:1;text-align:center;padding:9px 2px;font-size:13px;white-space:nowrap}
+  nav .long{display:none} nav .short{display:inline}
+  main{padding-top:18px;padding-bottom:90px}
+  .toast{bottom:74px;white-space:nowrap}
+  .tape .figs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tape .fig:first-child{grid-column:1/-1}
+  .split{grid-template-columns:1fr}
+  .audios,.audios tbody{display:block}
+  .audios tr:first-child th{display:none}
+  .audios tr:first-child{display:block} .audios tr:first-child th:first-child{display:block;border:0}
+  .audios tr[data-a]{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+  .audios tr[data-a] td{border:0;padding:0;text-align:left;white-space:normal}
+  .audios td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}
+  .audios td.acts{grid-column:1/-1}
+  .wave{gap:1px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+'use strict';
+const KEY='kotha-ledger-v1', AUTH='kotha-ledger-auth';
+const ST={todo:'To do',submitted:'Pending review',approved:'Approved',paid:'Paid',rejected:'Rejected'};
+const ORDER=['paid','approved','submitted','todo','rejected'];
+const TAGS=['Spelling','Missed words','Punctuation','Speaker','Timing','Noise or tags','Guideline','Other'];
+const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const nice=d=>d?new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';
+
+const blank=()=>({v:1,settings:{rate:2000,inrUsd:105,bdtUsd:132,feePct:0,theme:'light',goal:10000},timerStart:0,batches:[],reviews:[],payouts:[],timeLog:{},updatedAt:0});
+let S=blank();
+const hydrate=d=>Object.assign(blank(),d,{settings:{...blank().settings,...d.settings}});
+try{const raw=localStorage.getItem(KEY);if(raw)S=hydrate(JSON.parse(raw));}catch(e){}
+let view='dash', openBatch=null, sel=new Set(), month=today().slice(0,7), day=today(), q='', tagF='', statusF='';
+
+function save(touch=true){
+  if(touch)S.updatedAt=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Could not save in this browser. Download a backup now.');}
+  if(touch)queuePush();
+}
+function commit(){save();render();}
+function toast(m){$$('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.role='status';t.textContent=m;($('#dlg').open?$('#dlg'):document.body).append(t);setTimeout(()=>t.remove(),3200);}
+
+/* ---------- money ---------- */
+const dur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return h?`${h}:${p(m)}:${p(x)}`:`${m}:${p(x)}`};
+const hm=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m ${Math.round(s%60)}s`};
+function parseDur(v){const p=String(v).trim().split(':');if(!p.length||p.length>3||p.some(x=>!/^\d+$/.test(x)))return null;return p.reduce((a,x)=>a*60+ +x,0);}
+const n0=(n,d=0)=>n.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fInr=n=>'₹'+n0(n,2), fUsd=n=>n0(n,2)+' USDT', fBdt=n=>'৳'+n0(n,0);
+function money(sec,r){ // r = rates snapshot
+  const inr=sec/3600*r.rate, usd=inr/r.inrUsd, bdt=usd*r.bdtUsd*(1-r.feePct/100);
+  return {sec,inr,usd,bdt};
+}
+const add=(a,b)=>({sec:a.sec+b.sec,inr:a.inr+b.inr,usd:a.usd+b.usd,bdt:a.bdt+b.bdt});
+const zero=()=>({sec:0,inr:0,usd:0,bdt:0});
+const all=()=>S.batches.flatMap(b=>b.audios.map(a=>({a,b})));
+const live=a=>!a.removed;
+function val(a,b){ // paid audios are worth their share of the real payment
+  const m=money(a.sec,b), p=a.status==='paid'&&S.payouts.find(x=>x.ids.includes(a.id));
+  if(p&&p.sec){m.bdt=p.bdt*a.sec/p.sec;m.usd=p.usdt*a.sec/p.sec;}
+  return m;
+}
+const total=(list,fn=()=>true)=>list.filter(({a})=>live(a)&&fn(a)).reduce((t,{a,b})=>add(t,val(a,b)),zero());
+const inPayout=a=>S.payouts.some(p=>p.ids.includes(a.id));
+const lastRate=()=>{const p=S.payouts.find(x=>x.usdt>0&&x.bdt>0);return p?Math.round(p.bdt/p.usdt*100)/100:0;};
+function setStatus(a,b,s){
+  if(s!==a.status&&S.payouts.some(p=>p.ids.includes(a.id)))return toast('This audio is in a recorded payment. Undo that payment first (Money and data).');
+  if(s==='todo')a.date='';else if(!a.date)a.date=a.status==='todo'&&s==='submitted'?today():b.date;
+  a.status=s;
+}
+
+/* ---------- import ---------- */
+function parsePaste(text){
+  const re=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[^\s|]*/gi;
+  const hits=[...text.matchAll(re)];
+  let rows=hits.map((m,i)=>{
+    const seg=text.slice(m.index+m[0].length,i+1<hits.length?hits[i+1].index:text.length);
+    const cells=seg.split(/[\t\n|]+/).map(c=>c.trim()).filter(Boolean);
+    let k=cells.findIndex(c=>/^(\d{1,2}:)?\d{1,3}:\d{2}$/.test(c)), d=k>=0?cells[k]:null, note='';
+    if(d){const n=cells[k+3];if(n&&n!=='—'&&n!=='-'&&!/^\d+$/.test(n))note=n;}
+    else d=(seg.match(/(?:^|\s)((?:\d{1,2}:)?\d{1,3}:\d{2})(?=\s|$)/)||[])[1];
+    return d?{uid:m[0],sec:parseDur(d),note}:null;
+  }).filter(Boolean);
+  if(!hits.length) rows=text.split('\n').map(l=>{ // other ID styles: name then duration on one line
+    const m=l.match(/^\s*(?:\d+\s+)?(\S+).*?\s((?:\d{1,2}:)?\d{1,3}:\d{2})(?=\s|$)/);
+    return m?{uid:m[1],sec:parseDur(m[2]),note:''}:null;}).filter(Boolean);
+  const seen=new Set();
+  return rows.filter(r=>!seen.has(r.uid)&&seen.add(r.uid));
+}
+
+/* ---------- dialogs ---------- */
+const dlg=$('#dlg');
+function modal(html){dlg.innerHTML=html;if(!dlg.open)dlg.showModal();$$('[data-close]',dlg).forEach(b=>b.onclick=()=>dlg.close());}
+function ask(title,body,yes,fn){
+  modal(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="row"><button class="btn primary" id="yes">${esc(yes)}</button><button class="btn" data-close>Cancel</button></div>`);
+  $('#yes').onclick=()=>{dlg.close();fn();};
+}
+function importDialog(){
+  const n=S.batches.length+1;
+  modal(`<h2>Add a batch</h2>
+  <p class="muted">Copy the table from the work site and paste it here. Status and "assigned to" are ignored. Review notes are kept.</p>
+  <textarea id="paste" aria-label="Pasted table" placeholder="1   2070bdd3-eb97-49a0-…   —   2:14   unassigned   —   —"></textarea>
+  <div class="grid">
+   <label>Batch name<input id="bn" value="Batch ${n}"></label>
+   <label>Work date<input id="bd" type="date" value="${today()}"></label>
+   <label>₹ per audio hour<input id="br" type="number" value="${S.settings.rate}"></label>
+   <label>₹ per 1 USDT<input id="bi" type="number" step="0.01" value="${S.settings.inrUsd}"></label>
+   <label>৳ per 1 USDT<input id="bb" type="number" step="0.01" value="${S.settings.bdtUsd}"></label>
+  </div>
+  <div id="prev" class="scroll"></div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" id="go" disabled>Add batch</button><button class="btn" data-close>Cancel</button></div>`);
+  let rows=[];
+  const have=()=>new Map(all().map(({a,b})=>[a.uid,b.name]));
+  const sum=()=>{
+    const on=rows.filter(r=>r.on), r={rate:+$('#br').value,inrUsd:+$('#bi').value||1,bdtUsd:+$('#bb').value,feePct:S.settings.feePct};
+    const m=money(on.reduce((t,x)=>t+x.sec,0),r);
+    $('#sum').innerHTML=`<b>${on.length} audios, ${hm(m.sec)}</b> = ${fInr(m.inr)} → ${fUsd(m.usd)} → <b>${fBdt(m.bdt)}</b>`;
+    $('#go').disabled=!on.length;
+  };
+  const preview=()=>{
+    const h=have();
+    rows=parsePaste($('#paste').value).map(r=>({...r,dup:h.get(r.uid),on:!h.has(r.uid)}));
+    if(!rows.length){$('#prev').innerHTML=$('#paste').value.trim()?'<p>No audios found. Each row needs the audio name and a duration like 2:14.</p>':'';$('#go').disabled=true;return;}
+    $('#prev').innerHTML=`<p id="sum"></p><p class="row"><button class="btn small" id="pa">Tick all</button><button class="btn small" id="pn">Untick all</button><span class="muted">Keep only your own audios ticked.</span></p>
+    <table><tr><th></th><th>#</th><th>Audio</th><th class="num">Duration</th></tr>${rows.map((r,i)=>`<tr><td><input type="checkbox" data-i="${i}" ${r.on?'checked':''} aria-label="Include audio ${i+1}"></td><td>${i+1}</td><td class="id">${esc(r.uid.slice(0,13))}…${esc(r.uid.slice(-6))}${r.dup?` <span class="chip">already in ${esc(r.dup)}</span>`:''}</td><td class="num">${dur(r.sec)}</td></tr>`).join('')}</table>`;
+    $$('#prev [data-i]').forEach(c=>c.onchange=()=>{rows[c.dataset.i].on=c.checked;sum();});
+    const tick=v=>{rows.forEach(r=>r.on=v&&!r.dup);$$('#prev [data-i]').forEach(c=>c.checked=rows[c.dataset.i].on);sum();};
+    $('#pa').onclick=()=>tick(true);$('#pn').onclick=()=>tick(false);sum();
+  };
+  $('#paste').oninput=preview;
+  ['br','bi','bb'].forEach(i=>$('#'+i).oninput=()=>rows.length&&sum());
+  $('#go').onclick=()=>{
+    const rate=+$('#br').value, inrUsd=+$('#bi').value, bdtUsd=+$('#bb').value;
+    if(!(rate>0&&inrUsd>0&&bdtUsd>0))return toast('Rates must be above zero.');
+    const b={id:uid(),name:$('#bn').value.trim()||`Batch ${n}`,date:$('#bd').value||today(),rate,inrUsd,bdtUsd,feePct:S.settings.feePct,
+      audios:rows.filter(r=>r.on).map(r=>({id:uid(),uid:r.uid,sec:r.sec,orig:r.sec,status:'todo',removed:false,date:'',note:r.note}))};
+    S.batches.unshift(b);
+    b.audios.filter(a=>a.note).forEach(a=>S.reviews.unshift({id:uid(),title:'Note from site',text:a.note,tag:'Other',ref:`${b.name}, ${a.uid.slice(0,8)}`,date:today(),seen:0,pinned:false}));
+    dlg.close();openBatch=b.id;view='batches';sel.clear();commit();toast('Batch added');
+  };
+}
+function payDialog(b){
+  const items=b.audios.filter(a=>live(a)&&a.status==='approved');
+  const m=total(items.map(a=>({a,b})));
+  modal(`<h2>Record a payment</h2>
+  <p>${items.length} approved audios, ${hm(m.sec)}: ${fInr(m.inr)}, about ${fUsd(m.usd)}.</p>
+  <div class="grid"><label>Date received<input id="pd" type="date" value="${today()}"></label>
+  <label>USDT that arrived<input id="pu" type="number" step="0.01" value="${m.usd.toFixed(2)}"></label>
+  <label>৳ you actually got<input id="pb" type="number" value="${Math.round(m.bdt)}"></label></div>
+  <p class="muted">Enter the real figures. The dashboard then shows what reached your hand, not the estimate.</p>
+  <div class="row"><button class="btn primary" id="yes">Mark as paid</button><button class="btn" data-close>Cancel</button></div>`);
+  $('#yes').onclick=()=>{
+    const usd=+$('#pu').value,bdt=+$('#pb').value;
+    if(!(usd>=0&&bdt>=0))return toast('Amounts cannot be negative.');
+    items.forEach(a=>setStatus(a,b,'paid')); // before the payment is saved, which locks these audios
+    S.payouts.unshift({id:uid(),batch:b.name,date:$('#pd').value||today(),usdt:usd,bdt,sec:m.sec,inr:m.inr,estUsd:m.usd,ids:items.map(a=>a.id)});
+    dlg.close();commit();toast('Payment recorded');celebrate();
+  };
+}
+function noteDialog(r,ref=''){
+  const n=r||{title:'',text:'',tag:'Spelling',ref};
+  modal(`<h2>${r?'Edit note':'New review note'}</h2>
+  <div class="grid"><label>Title<input id="nt" value="${esc(n.title)}" placeholder="ি vs ী in names"></label>
+  <label>Type<select id="ng">${TAGS.map(t=>`<option ${t===n.tag?'selected':''}>${t}</option>`).join('')}</select></label>
+  <label>Batch or audio<input id="nr" value="${esc(n.ref)}"></label></div>
+  <textarea id="nx" aria-label="Note" placeholder="What the reviewer said, and the correct way">${esc(n.text)}</textarea>
+  <div class="row" style="margin-top:12px"><button class="btn primary" id="yes">Save note</button><button class="btn" data-close>Cancel</button></div>`);
+  $('#yes').onclick=()=>{
+    const d={title:$('#nt').value.trim(),text:$('#nx').value.trim(),tag:$('#ng').value,ref:$('#nr').value.trim()};
+    if(!d.text&&!d.title)return toast('Write something first.');
+    if(r)Object.assign(r,d);else S.reviews.unshift({id:uid(),date:today(),seen:0,pinned:false,...d});
+    dlg.close();commit();toast('Note saved');
+  };
+}
+function dumpDialog(){
+  modal(`<h2>Drop many reviews at once</h2><p class="muted">Leave an empty line between reviews. Each block becomes its own card.</p>
+  <textarea id="dx" style="min-height:220px" aria-label="Reviews"></textarea>
+  <div class="grid"><label>Type for all<select id="dg">${TAGS.map(t=>`<option ${t==='Other'?'selected':''}>${t}</option>`).join('')}</select></label></div>
+  <div class="row"><button class="btn primary" id="yes">Add notes</button><button class="btn" data-close>Cancel</button></div>`);
+  $('#yes').onclick=()=>{
+    const parts=$('#dx').value.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+    if(!parts.length)return toast('Paste at least one review.');
+    parts.reverse().forEach(p=>S.reviews.unshift({id:uid(),title:'',text:p,tag:$('#dg').value,ref:'',date:today(),seen:0,pinned:false}));
+    dlg.close();commit();toast(`${parts.length} notes added`);
+  };
+}
+function revise(){
+  const deck=S.reviews.filter(r=>!tagF||r.tag===tagF).sort((a,b)=>a.seen-b.seen||(a.lastSeen||0)-(b.lastSeen||0));
+  let i=0;
+  const show=()=>{
+    const r=deck[i];
+    if(!r){dlg.close();render();return toast('Revision done');}
+    modal(`<p class="muted">${i+1} of ${deck.length} · ${esc(r.tag)} · read ${r.seen} times</p><h2>${esc(r.title||r.tag)}</h2>
+    <p style="white-space:pre-wrap;font-size:19px;min-height:140px">${esc(r.text)}</p>
+    <div class="row"><button class="btn primary" id="got">Got it, next</button><button class="btn" id="skip">Show again later</button><button class="btn" data-close>Stop</button></div>`);
+    $('#got').onclick=()=>{r.seen++;r.lastSeen=Date.now();save();i++;show();};
+    $('#skip').onclick=()=>{i++;show();};
+  };
+  show();
+}
+
+/* ---------- views ---------- */
+const head=(t,sub,actions='')=>`<div class="head"><div><h1>${t}</h1><p>${sub}</p></div><div class="row">${actions}</div></div>`;
+const legend=(keys=ORDER)=>`<div class="legend">${keys.map(k=>`<span><span class="dot" style="background:var(--${k})"></span>${ST[k]}</span>`).join('')}</div>`;
+const mix=b=>{const l=b.audios.filter(live),t=l.reduce((s,a)=>s+a.sec,0)||1;return `<div class="mix">${ORDER.map(k=>{const s=l.filter(a=>a.status===k).reduce((x,a)=>x+a.sec,0);return s?`<span title="${ST[k]}: ${dur(s)}" style="width:${s/t*100}%;background:var(--${k})"></span>`:''}).join('')}</div>`};
+const trio=m=>`${fInr(m.inr)} · ${fUsd(m.usd)}`;
+
+function dayData(d){
+  const list=all().filter(({a})=>live(a)&&a.date===d&&!['todo','rejected'].includes(a.status));
+  return {list,...total(list)};
+}
+function batchTable(list){
+  return `<div class="scroll"><table><tr><th>Batch</th><th>Date</th><th class="num">Audios</th><th class="num">Length</th><th>Progress</th><th class="num">₹</th><th class="num">৳ estimate</th></tr>
+  ${list.map(b=>{const m=total(b.audios.map(a=>({a,b})),a=>a.status!=='rejected');return `<tr class="click" data-batch="${b.id}" tabindex="0"><td><b>${esc(b.name)}</b></td><td>${nice(b.date)}</td><td class="num">${b.audios.filter(live).length}</td><td class="num">${dur(m.sec)}</td><td>${mix(b)}</td><td class="num">${fInr(m.inr)}</td><td class="num">${fBdt(m.bdt)}</td></tr>`}).join('')}</table></div>`;
+}
+function goalPanel(){
+  const m=today().slice(0,7), got=total(all(),a=>(a.date||'').startsWith(m)&&['approved','paid'].includes(a.status)).bdt, g=S.settings.goal, pct=Math.min(got/g,1);
+  const left=Math.max(g-got,0), perHour=money(3600,S.settings).bdt;
+  return `<section class="panel goal"><svg viewBox="0 0 120 120" role="img" aria-label="${Math.round(pct*100)}% of monthly goal"><circle cx="60" cy="60" r="50" class="track"/><circle cx="60" cy="60" r="50" class="fill" pathLength="100" style="stroke-dasharray:${pct*100} 100;--to:${pct*100}"/><text x="60" y="67">${Math.round(pct*100)}%</text></svg>
+  <div><h2>This month's goal</h2><p>${fBdt(got)} of ${fBdt(g)} approved or paid.<br>${left?`${fBdt(left)} to go, about ${hm(left/perHour*3600)} of audio.`:'Goal reached.'}</p>
+  <label>Goal in ৳<input data-s="goal" type="number" min="1" value="${g}"></label></div></section>`;
+}
+const clock=()=>dur((Date.now()-S.timerStart)/1000);
+function toggleTimer(){
+  if(!S.timerStart){S.timerStart=Date.now();commit();return toast('Timer started');}
+  const mins=Math.round((Date.now()-S.timerStart)/6e4), k=new Date(S.timerStart-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const stop=()=>{if(mins)S.timeLog[k]=(S.timeLog[k]||0)+mins;S.timerStart=0;commit();toast(mins?`${mins} minutes added to ${nice(k)}`:'Under a minute, nothing added');};
+  if(mins>600)ask('Timer ran over 10 hours',`Add ${mins} minutes to ${nice(k)}? If you forgot to stop it, choose Cancel and then fix the minutes on the Days page.`,'Add them',stop);else stop();
+}
+setInterval(()=>{if(S.timerStart)$$('.clock').forEach(e=>e.textContent=clock());},1000);
+function dashboard(){
+  if(!S.batches.length)return head('Dashboard','Your transcription earnings in ₹, USDT and ৳.')+`<div class="empty"><h2>No work logged yet</h2>Paste your first batch table to see what it is worth.<br><button class="btn primary" data-act="import">Add a batch</button></div>`;
+  const items=all(), earned=total(items,a=>a.status==='approved'||a.status==='paid'), appr=total(items,a=>a.status==='approved'),
+    pend=total(items,a=>a.status==='submitted'), todo=total(items,a=>a.status==='todo'), rej=total(items,a=>a.status==='rejected');
+  const got=S.payouts.reduce((t,p)=>t+p.bdt,0), inHand=got+appr.bdt;
+  const paidNoPayout=total(items,a=>a.status==='paid'&&!S.payouts.some(p=>p.ids.includes(a.id))).bdt;
+  const wave=items.filter(x=>live(x.a)).slice(0,90).reverse(), max=Math.max(...wave.map(x=>x.a.sec),1);
+  let wi=0;
+  const days=[...Array(14)].map((_,i)=>{const d=new Date(today()+'T12:00Z');d.setUTCDate(d.getUTCDate()-13+i);const k=d.toISOString().slice(0,10);return {k,...dayData(k)}});
+  const dm=Math.max(...days.map(d=>d.sec),1), t=dayData(today()), worked=new Set(items.filter(x=>x.a.date&&live(x.a)).map(x=>x.a.date)).size;
+  return head('Dashboard',`${worked} ${worked===1?'day':'days'} worked · ${hm(total(items,a=>a.status!=='todo').sec)} of audio done · today ${hm(t.sec)}, ${fBdt(t.bdt)}`,`<button class="btn" data-act="timer">${S.timerStart?`Stop timer <b class="clock">${clock()}</b>`:'Start work timer'}</button><button class="btn primary" data-act="import">Add a batch</button>`)+
+  `<section class="tape"><div class="figs">
+    <div class="fig"><div>Earned so far</div><div class="big" data-count="${inHand+paidNoPayout}">${fBdt(inHand+paidNoPayout)}</div><div>${trio(earned)}</div></div>
+    <div class="fig"><div>Waiting for review</div><div class="mid" data-count="${pend.bdt}">${fBdt(pend.bdt)}</div><div>${trio(pend)}</div></div>
+    <div class="fig"><div>Still to do</div><div class="mid" data-count="${todo.bdt}">${fBdt(todo.bdt)}</div><div>${trio(todo)}</div></div>
+    <div class="fig"><div>Total you can reach</div><div class="mid" data-count="${inHand+paidNoPayout+pend.bdt+todo.bdt}">${fBdt(inHand+paidNoPayout+pend.bdt+todo.bdt)}</div><div>${trio(add(add(earned,pend),todo))}</div></div>
+  </div>
+  <div class="wave" aria-label="One bar per audio, height shows length">${wave.map(({a,b})=>`<i data-batch="${b.id}" data-tip="${esc(b.name)} · ${dur(a.sec)} · ${ST[a.status]}" style="--i:${wi++};height:${a.sec/max*100}%;background:${a.status==='paid'?'#F08CAE':a.status==='todo'?'#8C5A69':`var(--${a.status})`}"></i>`).join('')}</div>
+  <div class="legend">${ORDER.map(k=>`<span><span class="dot" style="background:${k==='paid'?'#F08CAE':k==='todo'?'#8C5A69':`var(--${k})`}"></span>${ST[k]}</span>`).join('')}</div></section>
+  ${goalPanel()}<div class="split">
+   <section class="panel"><h2>Audio done, last 14 days</h2><div class="bars">${days.map(d=>`<div tabindex="0" data-tip="${nice(d.k)}: ${hm(d.sec)}, ${fBdt(d.bdt)}"><b style="height:${d.sec?Math.max(d.sec/dm*100,2):0}%"></b></div>`).join('')}</div><div class="xl">${days.map(d=>`<span>${+d.k.slice(8)}</span>`).join('')}</div><p class="muted">Longest day: ${hm(Math.max(...days.map(d=>d.sec)))}. Point at a bar for that day.</p></section>
+   <section class="panel"><h2>Where the money is</h2><table>
+    <tr><td>Received in hand (payments: ${S.payouts.length})</td><td class="num">${fBdt(got)}</td></tr>
+    <tr><td>Approved, not paid yet</td><td class="num">${fBdt(appr.bdt)}</td></tr>
+    ${paidNoPayout?`<tr><td>Marked paid, no payment record</td><td class="num">${fBdt(paidNoPayout)}</td></tr>`:''}
+    <tr><td>Pending review</td><td class="num">${fBdt(pend.bdt)}</td></tr>
+    <tr><td>Lost to rejection</td><td class="num">${fBdt(rej.bdt)}</td></tr></table>
+    <p class="muted">One audio hour now: ${fInr(S.settings.rate)} → ${fUsd(S.settings.rate/S.settings.inrUsd)} → ${fBdt(money(3600,S.settings).bdt)}</p></section>
+  </div><section class="panel" style="margin-top:16px"><h2>Recent batches</h2>${batchTable(S.batches.slice(0,6))}</section>`;
+}
+function batches(){
+  const b=S.batches.find(x=>x.id===openBatch);
+  if(!b)return head('Batches','Open a batch to update status, trim or remove audios.',`<button class="btn" data-act="csv">Export CSV</button><button class="btn primary" data-act="import">Add a batch</button>`)+
+    (S.batches.length?`<section class="panel">${batchTable(S.batches)}</section>`:`<div class="empty"><h2>No batches yet</h2>A batch is one pasted table from the work site.<br><button class="btn primary" data-act="import">Add a batch</button></div>`);
+  const list=b.audios.filter(a=>!statusF||(statusF==='removed'?a.removed:live(a)&&a.status===statusF));
+  sel=new Set([...sel].filter(i=>list.some(a=>a.id===i)));
+  const pairs=b.audios.map(a=>({a,b})), m=total(pairs,a=>a.status!=='rejected'), approved=b.audios.filter(a=>live(a)&&a.status==='approved').length;
+  return head(esc(b.name),`${b.audios.filter(live).length} audios · ${dur(m.sec)} · ${trio(m)} · <b>${fBdt(m.bdt)}</b>`,
+   `<button class="btn" data-act="back">All batches</button><button class="btn primary" data-act="pay" ${approved?'':'disabled'}>Record payment</button>`)+
+  `<section class="panel"><div class="grid" style="margin-top:0">
+    <label>Batch name<input data-b="name" value="${esc(b.name)}"></label><label>Work date<input data-b="date" type="date" value="${b.date}"></label>
+    <label>₹ per audio hour<input data-b="rate" type="number" value="${b.rate}"></label><label>₹ per 1 USDT<input data-b="inrUsd" type="number" step="0.01" value="${b.inrUsd}"></label>
+    <label>৳ per 1 USDT<input data-b="bdtUsd" type="number" step="0.01" value="${b.bdtUsd}"></label><label>Fee or cut %<input data-b="feePct" type="number" step="0.1" value="${b.feePct}"></label></div>${mix(b)}<p></p>${legend()}</section>
+  <section class="panel">
+   <div class="row" style="margin-bottom:10px">
+    <select id="sf" aria-label="Filter by status"><option value="">All audios</option>${[...Object.entries(ST),['removed','Removed']].map(([k,v])=>`<option value="${k}" ${k===statusF?'selected':''}>${v}</option>`).join('')}</select>
+    <span class="muted">${sel.size?sel.size+' selected:':'Tick rows to change many at once'}</span>
+    ${sel.size?`${Object.entries(ST).map(([k,v])=>`<button class="btn small" data-bulk="${k}">${v}</button>`).join('')}<button class="btn small" data-bulk="date">Set date</button><button class="btn small danger" data-bulk="remove">Remove</button><button class="btn small" data-bulk="restore">Restore</button>`:''}
+   </div>
+   <div class="scroll"><table class="audios"><tr><th><input type="checkbox" id="allbox" aria-label="Select all" ${list.length&&sel.size===list.length?'checked':''}></th><th>#</th><th>Audio</th><th>Paid length</th><th>Status</th><th>Work date</th><th class="num">৳</th><th></th></tr>
+   ${list.map(a=>{const am=val(a,b);return `<tr class="${a.removed?'removed':''}" data-a="${a.id}">
+    <td class="pick"><input type="checkbox" data-sel ${sel.has(a.id)?'checked':''} aria-label="Select"></td><td>${b.audios.indexOf(a)+1}</td>
+    <td class="id" title="${esc(a.uid)}">${esc(a.uid.slice(0,8))}…${esc(a.uid.slice(-6))}</td>
+    <td data-l="Length"><input data-f="sec" size="6" value="${dur(a.sec)}" aria-label="Paid length">${a.sec!==a.orig?` <span class="id">was ${dur(a.orig)}</span>`:''}</td>
+    <td data-l="Status"><select class="status" data-f="status" style="--c:var(--${a.status})" aria-label="Status">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===a.status?'selected':''}>${v}</option>`).join('')}</select></td>
+    <td data-l="Date"><input type="date" data-f="date" value="${a.date}" ${a.status==='todo'?'disabled':''} aria-label="Work date"></td>
+    <td class="num" data-l="Worth">${a.removed||a.status==='rejected'?'—':fBdt(am.bdt)}</td>
+    <td class="acts"><button class="btn small" data-row="note">Note</button> <button class="btn small" data-row="copy">Copy ID</button> <button class="btn small ${a.removed?'':'danger'}" data-row="rm">${a.removed?'Restore':'Remove'}</button></td></tr>`}).join('')}</table></div>
+   ${list.length?'':'<p class="muted">No audios match this filter.</p>'}
+  </section><button class="btn danger" data-act="delbatch">Delete this batch</button>`;
+}
+function days(){
+  const [y,mo]=month.split('-').map(Number), first=(new Date(y,mo-1,1).getDay()+1)%7, len=new Date(y,mo,0).getDate(); // week starts Saturday
+  let cells='', mt=zero(), count=0;
+  for(let i=1;i<=len;i++){const k=`${month}-${String(i).padStart(2,'0')}`,d=dayData(k);if(d.sec){mt=add(mt,d);count++;}
+    cells+=`<button data-day="${k}" class="${d.sec?'on':''} ${k===day?'sel':''}" aria-label="${nice(k)}, ${hm(d.sec)}"><b>${i}</b>${d.sec?`<br>${dur(d.sec)}<br>${fBdt(d.bdt)}`:''}</button>`;}
+  const d=dayData(day), mins=S.timeLog[day]||0;
+  return head('Days',`${count} working ${count===1?'day':'days'} this month · ${hm(mt.sec)} of audio · ${fBdt(mt.bdt)}`,`<button class="btn" data-act="prev">Previous</button><b>${new Date(y,mo-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button class="btn" data-act="next">Next</button>`)+
+  `<section class="panel"><div class="cal">${['Sat','Sun','Mon','Tue','Wed','Thu','Fri'].map(x=>`<div class="dow">${x}</div>`).join('')}${'<div></div>'.repeat(first)}${cells}</div></section>
+  <section class="panel"><h2>${nice(day)}</h2>
+   <div class="row" style="margin-bottom:10px"><label>Minutes you spent working<input id="mins" type="number" min="0" value="${mins||''}" placeholder="0"></label>
+   <p>${hm(d.sec)} of audio · ${fInr(d.inr)} · <b>${fBdt(d.bdt)}</b>${mins&&d.sec?`<br>${(mins*60/d.sec).toFixed(1)} minutes of work per audio minute · <b>${fBdt(d.bdt/mins*60)} per working hour</b>`:''}</p></div>
+   ${d.list.length?`<div class="scroll"><table><tr><th>Batch</th><th>Audio</th><th>Status</th><th class="num">Length</th></tr>${d.list.map(({a,b})=>`<tr class="click" data-batch="${b.id}" tabindex="0"><td>${esc(b.name)}</td><td class="id">${esc(a.uid.slice(0,8))}</td><td><span class="chip"><span class="dot" style="background:var(--${a.status})"></span>${ST[a.status]}</span></td><td class="num">${dur(a.sec)}</td></tr>`).join('')}</table></div>`:'<p class="muted">Nothing done on this day. An audio appears here once you mark it pending, approved or paid.</p>'}
+  </section>`;
+}
+function noteCards(){
+  const list=S.reviews.filter(r=>(!tagF||r.tag===tagF)&&(!q||(r.title+' '+r.text+' '+r.ref).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>b.pinned-a.pinned);
+  if(!list.length)return `<div class="empty"><h2>${S.reviews.length?'No notes match':'Your mistake notebook is empty'}</h2>${S.reviews.length?'Try another word or type.':'Save what reviewers correct, then revise before your next batch.'}</div>`;
+  return `<div class="notes">${list.map(r=>`<article class="note ${r.pinned?'pinned':''}" data-n="${r.id}">${r.title?`<h3>${esc(r.title)}</h3>`:''}<p>${esc(r.text)}</p>
+   <div class="meta">${esc(r.tag)} · ${nice(r.date)}${r.ref?' · '+esc(r.ref):''} · read ${r.seen} times</div>
+   <div class="row"><button class="btn small" data-note="read">Read again</button><button class="btn small" data-note="pin">${r.pinned?'Unpin':'Pin'}</button><button class="btn small" data-note="edit">Edit</button><button class="btn small danger" data-note="del">Delete</button></div></article>`).join('')}</div>`;
+}
+function reviews(){
+  return head('Review notebook',`${S.reviews.length} notes on your mistakes`,`<button class="btn" data-act="revise" ${S.reviews.length?'':'disabled'}>Revise one by one</button><button class="btn" data-act="dump">Drop many</button><button class="btn primary" data-act="newnote">New note</button>`)+
+  `<div class="row" style="margin-bottom:14px"><input id="q" type="search" placeholder="Search notes" aria-label="Search notes" value="${esc(q)}"><select id="tf" aria-label="Type"><option value="">All types</option>${TAGS.map(t=>`<option ${t===tagF?'selected':''}>${t}</option>`).join('')}</select></div><div id="cards">${noteCards()}</div>`;
+}
+function moneyView(){
+  const s=S.settings, a=auth();
+  return head('Money and data','Default rates for new batches, payment history, backup and sync.')+
+  `<section class="panel"><h2>Default rates</h2><div class="grid">
+   <label>₹ per audio hour<input data-s="rate" type="number" value="${s.rate}"></label><label>₹ per 1 USDT (their buy rate)<input data-s="inrUsd" type="number" step="0.01" value="${s.inrUsd}"></label>
+   <label>৳ per 1 USDT (your sell rate)<input data-s="bdtUsd" type="number" step="0.01" value="${s.bdtUsd}"></label><label>Fee or cut %<input data-s="feePct" type="number" step="0.1" value="${s.feePct}"></label></div>
+   <p><b>1 audio hour</b> = ${fInr(s.rate)} = ${fUsd(s.rate/s.inrUsd)} = <b>${fBdt(money(3600,s).bdt)}</b>. One audio minute = ${fBdt(money(60,s).bdt)}.</p>
+   <p class="muted">Check today's Binance P2P sell price and update the ৳ rate. Existing batches keep their own rates.</p>${lastRate()&&lastRate()!==s.bdtUsd?`<button class="btn" data-act="userate">Use my last real rate, ৳${lastRate()}</button>`:''}</section>
+  <section class="panel"><h2>Payments received</h2>${S.payouts.length?`<div class="scroll"><table><tr><th>Date</th><th>Batch</th><th class="num">₹ worth</th><th class="num">USDT sent</th><th class="num">USDT missing</th><th class="num">৳ received</th><th class="num">৳ per USDT</th><th></th></tr>${S.payouts.map(p=>`<tr><td>${nice(p.date)}</td><td>${esc(p.batch)}</td><td class="num">${fInr(p.inr)}</td><td class="num">${n0(p.usdt,2)}</td><td class="num">${n0(Math.max(p.estUsd-p.usdt,0),2)}</td><td class="num">${fBdt(p.bdt)}</td><td class="num">${p.usdt?n0(p.bdt/p.usdt,2):'—'}</td><td><button class="btn small danger" data-pay="${p.id}">Undo</button></td></tr>`).join('')}</table></div>`:'<p class="muted">No payments yet. Open a batch with approved audios and choose Record payment.</p>'}</section>
+  <section class="panel"><h2>Backup</h2><p class="muted">Your data is stored in this browser only, unless you turn on sync. Download a backup every week.</p>
+   <div class="row"><button class="btn" data-act="backup">Download backup</button><button class="btn" data-act="restore">Restore backup</button><button class="btn" data-act="csv">Export CSV</button><input type="file" id="file" accept=".json" hidden></div></section>
+  <section class="panel"><h2>Cloud sync with Supabase (optional)</h2>
+  ${a?.token?`<p>Signed in as <b>${esc(a.email)}</b>. ${syncMsg||'Changes upload on their own.'}</p><div class="row"><button class="btn primary" data-act="sync">Sync now</button><button class="btn" data-act="signout">Sign out</button></div>`
+  :`<p class="muted">Use the same data on phone and laptop. Set up the table first (steps in the README), then sign in with the user you created.</p><div class="grid">
+   <label>Project URL<input id="su" placeholder="https://xxxx.supabase.co" value="${esc(a?.url||'')}"></label><label>Publishable (anon) key<input id="sk" value="${esc(a?.key||'')}"></label>
+   <label>Email<input id="se" type="email" value="${esc(a?.email||'')}"></label><label>Password<input id="sp" type="password"></label></div><button class="btn primary" data-act="signin">Sign in and sync</button>`}</section>`;
+}
+
+/* ---------- render + events ---------- */
+const VIEWS={dash:['Dashboard',dashboard],batches:['Batches',batches],days:['Days',days],reviews:['Review notebook',reviews],money:['Money and data',moneyView]};
+let shown='';
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+function countUp(el){
+  const to=+el.dataset.count, t0=performance.now();
+  const step=t=>{const k=Math.min((t-t0)/900,1);el.textContent=fBdt(to*(1-Math.pow(1-k,3)));if(k<1&&el.isConnected)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
+const tipFor=e=>{const t=e.target.closest?.('[data-tip]'),tip=$('#tip');if(!t){tip.hidden=true;return;}
+  tip.textContent=t.dataset.tip;tip.hidden=false;const b=t.getBoundingClientRect(),w=tip.offsetWidth;
+  tip.style.left=Math.max(8,Math.min(b.left+b.width/2-w/2,innerWidth-w-8))+'px';tip.style.top=Math.max(8,b.top-tip.offsetHeight-8)+'px';};
+document.addEventListener('pointerover',tipFor);document.addEventListener('focusin',tipFor);
+addEventListener('scroll',()=>$('#tip').hidden=true,{passive:true});
+function celebrate(){
+  if(calm.matches)return;
+  const box=document.createElement('div');box.className='burst';
+  box.innerHTML=[...Array(28)].map((_,i)=>`<i style="--x:${(i-13.5)*3.4}vw;--y:${-20-Math.random()*45}vh;--d:${Math.random()*.15}s;height:${12+Math.random()*30}px">&#8203;</i>`).join('');
+  document.body.append(box);setTimeout(()=>box.remove(),1600);
+}
+function render(){
+  document.documentElement.dataset.theme=S.settings.theme;
+  $('#nav').innerHTML=`<div class="brand">Kotha Ledger<small>Transcription earnings</small></div>${Object.entries(VIEWS).map(([k,[n]])=>`<button data-view="${k}" ${k===view?'aria-current="page"':''}><span class="long">${n}</span><span class="short">${{dash:'Home',batches:'Batches',days:'Days',reviews:'Notes',money:'Money'}[k]}</span></button>`).join('')}<div class="spacer"></div><button data-act="theme">${S.settings.theme==='dark'?'Light mode':'Dark mode'}</button>`;
+  const page=view+'|'+(openBatch||''), main=$('#main'), entering=page!==shown;shown=page;
+  main.classList.toggle('enter',entering);
+  main.innerHTML=VIEWS[view][1]();
+  wire();
+  $('#tip').hidden=true;
+  if(entering&&!calm.matches)$$('[data-count]').forEach(countUp);
+}
+function wire(){
+  const on=(s,ev,fn)=>$$(s).forEach(e=>e['on'+ev]=x=>fn(e,x));
+  on('[data-view]','click',e=>{view=e.dataset.view;openBatch=null;sel.clear();render();scrollTo(0,0);});
+  on('[data-batch]','click',e=>{openBatch=e.dataset.batch;view='batches';statusF='';sel.clear();render();scrollTo(0,0);});
+  on('tr[data-batch]','keydown',(e,x)=>x.key==='Enter'&&e.click());
+  on('[data-act]','click',e=>ACT[e.dataset.act]());
+  on('[data-day]','click',e=>{day=e.dataset.day;render();});
+  on('#mins','change',e=>{const v=Math.max(0,+e.value||0);if(v)S.timeLog[day]=v;else delete S.timeLog[day];commit();});
+  on('[data-s]','change',e=>{const k=e.dataset.s,v=+e.value;if(k==='feePct'?v>=0&&v<100:v>0){S.settings[k]=v;commit();}else{toast('Enter a number above zero.');render();}});
+  const b=S.batches.find(x=>x.id===openBatch);
+  on('#q','input',e=>{q=e.value;$('#cards').innerHTML=noteCards();wireNotes();});
+  on('#tf','change',e=>{tagF=e.value;render();});
+  wireNotes();
+  on('[data-pay]','click',e=>ask('Undo this payment?','Its audios go back to Approved.','Undo payment',()=>{
+    const p=S.payouts.find(x=>x.id===e.dataset.pay);all().forEach(({a})=>{if(p.ids.includes(a.id))a.status='approved';});
+    S.payouts=S.payouts.filter(x=>x!==p);commit();}));
+  if(!b||view!=='batches')return;
+  on('[data-b]','change',e=>{const k=e.dataset.b;
+    if(k==='name')b.name=e.value.trim()||b.name;else if(k==='date')b.date=e.value||b.date;
+    else{const v=+e.value;if(k==='feePct'?v>=0&&v<100:v>0)b[k]=v;else toast('Enter a number above zero.');}
+    commit();});
+  on('#sf','change',e=>{statusF=e.value;sel.clear();render();});
+  on('#allbox','change',e=>{sel=new Set(e.checked?$$('tr[data-a]').map(r=>r.dataset.a):[]);render();});
+  const of=e=>b.audios.find(a=>a.id===e.closest('[data-a]').dataset.a);
+  on('[data-sel]','change',e=>{const a=of(e);e.checked?sel.add(a.id):sel.delete(a.id);render();});
+  on('[data-f]','change',e=>{const a=of(e),f=e.dataset.f;
+    if(inPayout(a)&&f==='sec'){toast('Undo the payment before changing a paid length.');}else if(f==='status')setStatus(a,b,e.value);else if(f==='date')a.date=e.value;
+    else{const v=parseDur(e.value);if(v===null)toast('Write the length like 2:14.');else a.sec=v;}
+    commit();});
+  on('[data-row]','click',e=>{const a=of(e),k=e.dataset.row;
+    if(k==='rm'){if(inPayout(a))return toast('Undo the payment before removing a paid audio.');a.removed=!a.removed;commit();}
+    else if(k==='copy')copy(a.uid,'Audio ID copied');
+    else noteDialog(null,`${b.name}, ${a.uid.slice(0,8)}`);});
+  on('[data-bulk]','click',e=>{const k=e.dataset.bulk,list=b.audios.filter(a=>sel.has(a.id));
+    if(k==='date'){modal(`<h2>Set work date</h2><label>Date<input type="date" id="dd" value="${today()}"></label><p class="row"><button class="btn primary" id="yes">Set date</button><button class="btn" data-close>Cancel</button></p>`);
+      $('#yes').onclick=()=>{const v=$('#dd').value;if(v)list.filter(a=>a.status!=='todo').forEach(a=>a.date=v);dlg.close();commit();};return;}
+    if(k==='remove'||k==='restore')list.filter(a=>!inPayout(a)).forEach(a=>a.removed=k==='remove');else list.filter(live).forEach(a=>setStatus(a,b,k));
+    sel.clear();commit();});
+}
+function wireNotes(){
+  $$('[data-note]').forEach(e=>e.onclick=()=>{
+    const r=S.reviews.find(x=>x.id===e.closest('[data-n]').dataset.n),k=e.dataset.note;
+    if(k==='read'){r.seen++;r.lastSeen=Date.now();commit();}
+    else if(k==='pin'){r.pinned=!r.pinned;commit();}
+    else if(k==='edit')noteDialog(r);
+    else ask('Delete this note?','It cannot be brought back.','Delete note',()=>{S.reviews=S.reviews.filter(x=>x!==r);commit();});
+  });
+}
+function copy(text,msg){navigator.clipboard?.writeText(text).then(()=>toast(msg),()=>toast('Copy was blocked by the browser.'))??toast('Copy is not available here.');}
+function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+const ACT={
+  import:importDialog, newnote:()=>noteDialog(), dump:dumpDialog, revise,
+  back:()=>{openBatch=null;sel.clear();render();},
+  theme:()=>{S.settings.theme=S.settings.theme==='dark'?'light':'dark';commit();},
+  pay:()=>payDialog(S.batches.find(x=>x.id===openBatch)),
+  delbatch:()=>{const b=S.batches.find(x=>x.id===openBatch);ask(`Delete ${b.name}?`,'All its audios are removed. Payment history stays.','Delete batch',()=>{S.batches=S.batches.filter(x=>x!==b);openBatch=null;commit();});},
+  prev:()=>shift(-1), next:()=>shift(1),
+  backup:()=>{const t=JSON.stringify(S,null,1);download(`kotha-ledger-${today()}.json`,t,'application/json');
+    modal(`<h2>Backup</h2><p class="muted">The file should be downloading. If it is not, copy this text and save it.</p><textarea id="bk" readonly>${esc(t)}</textarea><p class="row"><button class="btn primary" id="cp">Copy text</button><button class="btn" data-close>Close</button></p>`);$('#cp').onclick=()=>copy(t,'Backup copied');},
+  restore:()=>{const f=$('#file');f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());
+      if(!Array.isArray(d.batches)||!d.settings)throw 0;
+      ask('Replace everything with this backup?',`It has ${d.batches.length} batches. Current data is overwritten.`,'Restore',()=>{S=hydrate(d);commit();toast('Backup restored');});
+    }catch(e){toast('That file is not a Kotha Ledger backup.');}f.value='';};f.click();},
+  csv:()=>{const c=v=>`"${String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`;
+    const rows=[['Batch','Audio','Seconds','Length','Status','Removed','Work date','INR','USDT','BDT estimate'],...all().map(({a,b})=>{const m=a.removed||a.status==='rejected'?zero():val(a,b);return [b.name,a.uid,a.sec,dur(a.sec),ST[a.status],a.removed?'yes':'',a.date,m.inr.toFixed(2),m.usd.toFixed(2),m.bdt.toFixed(0)]})];
+    download(`kotha-ledger-${today()}.csv`,'\ufeff'+rows.map(r=>r.map(c).join(',')).join('\n'),'text/csv');},
+  signin, signout:()=>{const a=auth();setAuth({url:a.url,key:a.key,email:a.email});syncMsg='';render();}, sync:()=>sync(true),
+  timer:toggleTimer, userate:()=>{S.settings.bdtUsd=lastRate();commit();toast('Default rate updated');}
+};
+function shift(n){const [y,m]=month.split('-').map(Number),d=new Date(Date.UTC(y,m-1+n,1));month=d.toISOString().slice(0,7);day=month+'-01';render();}
+
+/* ---------- Supabase sync (REST, no library) ---------- */
+let syncMsg='', pushTimer, syncing=false;
+function auth(){try{return JSON.parse(localStorage.getItem(AUTH));}catch(e){return null;}}
+function setAuth(a){try{localStorage.setItem(AUTH,JSON.stringify(a));}catch(e){}}
+async function call(path,opt={},retry=true){
+  const a=auth();
+  const r=await fetch(a.url+path,{...opt,headers:{apikey:a.key,'Content-Type':'application/json',...(a.token?{Authorization:'Bearer '+a.token}:{}),...opt.headers}});
+  if(r.status===401&&retry&&a.refresh){
+    const t=await fetch(a.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:a.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:a.refresh})});
+    if(t.ok){const j=await t.json();setAuth({...a,token:j.access_token,refresh:j.refresh_token});return call(path,opt,false);}
+  }
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error_description||j.msg||j.message||'Error '+r.status);}
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+async function signin(){
+  const url=$('#su').value.trim().replace(/\/+$/,''),key=$('#sk').value.trim(),email=$('#se').value.trim(),password=$('#sp').value;
+  if(!/^https:\/\//.test(url)||!key||!email||!password)return toast('Fill all four sync fields.');
+  setAuth({url,key,email});
+  try{const j=await call('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
+    setAuth({url,key,email,token:j.access_token,refresh:j.refresh_token,synced:0});await sync(true);render();
+  }catch(e){toast('Sign in failed: '+e.message);}
+}
+const push=async()=>{const stamp=S.updatedAt;await call('/rest/v1/tracker_state?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({data:S,updated_at:new Date().toISOString()})});setAuth({...auth(),synced:stamp});};
+function pull(d){S=hydrate(d);save(false);setAuth({...auth(),synced:S.updatedAt});render();}
+async function sync(loud){
+  if(!auth()?.token||syncing)return;
+  syncing=true;
+  try{
+    const rows=await call('/rest/v1/tracker_state?select=data'), remote=rows[0]?.data, last=auth().synced||0;
+    const remoteNew=remote&&remote.updatedAt!==last, localNew=S.updatedAt!==last;
+    if(!remote)await push();
+    else if(remoteNew&&localNew&&S.batches.length+S.reviews.length&&remote.updatedAt!==S.updatedAt){
+      modal(`<h2>Two different copies</h2><p>Both this device and the cloud changed since the last sync.</p><p>This device: ${S.batches.length} batches, ${S.reviews.length} notes.<br>Cloud: ${remote.batches.length} batches, ${remote.reviews.length} notes.</p><div class="row"><button class="btn primary" id="uc">Use cloud copy</button><button class="btn" id="ul">Keep this device</button><button class="btn" data-close>Decide later</button></div>`);
+      $('#uc').onclick=()=>{dlg.close();pull(remote);};
+      $('#ul').onclick=async()=>{dlg.close();try{await push();toast('Synced');}catch(e){toast(e.message);}};
+      return;
+    }
+    else if(remoteNew)pull(remote);
+    else if(localNew)await push();
+    syncMsg='Last synced '+new Date().toLocaleTimeString()+'.';if(loud)toast('Synced');
+  }catch(e){syncMsg='Sync failed: '+e.message;toast(syncMsg);}
+  finally{syncing=false;}
+}
+function queuePush(){clearTimeout(pushTimer);if(auth()?.token)pushTimer=setTimeout(()=>syncing||dlg.open?queuePush():sync(false),1500);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dlg.open)sync(false);});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){S=JSON.parse(e.newValue);render();}});
+
+render();
+sync(false);
+</script>
+</body>
+</html>
